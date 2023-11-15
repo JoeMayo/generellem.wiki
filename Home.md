@@ -2,12 +2,12 @@ Welcome to the Generellem wiki!
 
 This is where we'll keep all of the documentation on the page. Here are a few subjects you might be interested in:
 
-* Getting Started
-* Architecture
-* Documentation
-* Contributing
-* FAQ
+* [Getting Started](https://github.com/generellem/generellem/wiki/Getting-Started)
+* [Architecture](https://github.com/generellem/generellem/wiki/Architecture)
+* [Documentation](https://github.com/generellem/generellem/wiki/Documentation)
+* [Contributing](https://github.com/generellem/generellem/wiki/Contributing)
+* [FAQ](https://github.com/generellem/generellem/wiki/FAQ)
 
-Head over to Discussions if you would like to discuss or contribute to the docs. 
+Head over to [Discussions](https://github.com/generellem/generellem/discussions) if you would like to discuss or contribute to the docs. 
 
-You're also welcome to open an Issue if you find a problem with the docs. Of course, you're welcome to correct the problem yourself. 📝
+You're also welcome to open an [Issue](https://github.com/generellem/generellem/issues) if you find a problem with the docs. Of course, you're welcome to correct the problem yourself. 📝
