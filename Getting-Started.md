@@ -12,7 +12,7 @@ TLDR;
 * Configure the app
 * Run the app
 
-### Install .NET 8
+## Install .NET 8
 
 This project is starting off on .NET 8. You can use the Visual Studio Installer if you're on VS 2022 17.9 or later. Otherwise, you can download from the [.NET SDK downloads site](https://dotnet.microsoft.com/en-us/download/visual-studio-sdks).
 
@@ -30,7 +30,7 @@ While going through the setup process, get a copy of the following keys/values w
 * Azure OpenAI Deployment Name
 * Azure OpenAI Endpoint Name
 
-### Set up Azure OpenAI to use your own data
+## Set up Azure OpenAI to use your own data
 
 Microsoft's service for using your own data is in preview and has bugs. Nevertheless, the current sample requires it to be there. Follow the steps in [Azure OpenAI on your data (preview)](https://learn.microsoft.com/en-us/azure/ai-services/openai/concepts/use-your-data?tabs=ai-search) to set it up.
 
@@ -42,7 +42,7 @@ While going through the setup process, get a copy of the following keys/values w
 * Search service endpoint URL
 * Search service indexer name
 
-### Configure the app
+## Configure the app
 
 The current sample uses the following Environment variables for configuration:
 
@@ -74,7 +74,7 @@ If you're using VS code, open a command-line, navigate to the `GenerellemConsole
 $ dotnet run
 ```
 
-### Final Thoughts
+## Final Thoughts
 
 If you run into problems with this process, go to [Discussions/Q & A](https://github.com/generellem/generellem/discussions/categories/q-a) to see if someone else has had the problem too. If not, please ask the question as others can benefit too.
 
