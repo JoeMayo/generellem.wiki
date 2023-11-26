@@ -22,17 +22,18 @@ This project is starting off on .NET 8. You can use the Visual Studio Installer 
 
 You need to request access to [Azure OpenAI](https://azure.microsoft.com/en-us/products/ai-services/openai-service/?ef_id=_k_a4578697e1581def1341e3cc762550a4_k_&OCID=AIDcmm5edswduu_SEM__k_a4578697e1581def1341e3cc762550a4_k_&msclkid=a4578697e1581def1341e3cc762550a4). If you don't have an Azure account, you can request a free trial.
 
-Once you're in, you can use Microsoft's guidance to [Create and deploy an Azure OpenAI Service resource](https://learn.microsoft.com/en-us/azure/ai-services/openai/how-to/create-resource?pivots=web-portal).
+Once you're in, you can use Microsoft's guidance to [Create and deploy an Azure OpenAI Service resource](https://learn.microsoft.com/en-us/azure/ai-services/openai/how-to/create-resource?pivots=web-portal). When deploying a model, select two models to deploy: `gpt-35-turbo` and `text-embedding-ada-002`.
 
 While going through the setup process, get a copy of the following keys/values when they're available:
 
 * Azure OpenAI Key
 * Azure OpenAI Deployment Name
+* Azure OpenAI Embedding Name
 * Azure OpenAI Endpoint Name
 
 ## Set up Azure OpenAI to use your own data
 
-Microsoft's service for using your own data is in preview and has bugs. Nevertheless, the current sample requires it to be there. Follow the steps in [Azure OpenAI on your data (preview)](https://learn.microsoft.com/en-us/azure/ai-services/openai/concepts/use-your-data?tabs=ai-search) to set it up.
+Microsoft's service for using your own data is in preview and has bugs. Nevertheless, the current sample requires it to be there. Follow the steps in [Azure OpenAI on your data (preview)](https://learn.microsoft.com/en-us/azure/ai-services/openai/concepts/use-your-data?tabs=ai-search) to set it up. 
 
 While going through the setup process, get a copy of the following keys/values when they're available:
 
@@ -55,10 +56,11 @@ The current sample uses the following Environment variables for configuration:
 | GenerellemSearchServiceEndpoint | Search service endpoint URL, created during the Set up Azure OpenAI to use your own data process |
 | GenerellemSearchServiceIndexer | Search service indexer name, created during the Set up Azure OpenAI to use your own data process |
 | OPENAI_API_KEY | Azure OpenAI Key, created during the Azure OpenAI creation process |
-| OPENAI_DEPLOYMENT_NAME | Azure OpenAI Deployment Name, created during the Azure OpenAI creation process |
+| OPENAI_DEPLOYMENT_NAME | Azure OpenAI Deployment Name, created during the Azure OpenAI creation process when deploying a gpt-35-turbo model |
+| OPENAI_EMBEDDING_NAME | Azure OpenAI Embedding Name, created during the Azure OpenAI creation process when deploying a text-embedding-ada-002 model |
 | OPENAI_ENDPOINT_NAME | Azure OpenAI Endpoint URL, created during the Azure OpenAI creation process |
 
-Also, open `FileSystem.json` in the `GenerellemConsole` project an ensure you have a valid file system path on your computer. 
+Also, open `FileSystem.json` in the `GenerellemConsole` project and ensure you have a valid file system path on your computer. 
 
 > You'll receive an exception if the path in `FileSystem.json` doesn't exist.
 
