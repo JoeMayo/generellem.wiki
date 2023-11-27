@@ -31,30 +31,22 @@ While going through the setup process, get a copy of the following keys/values w
 * Azure OpenAI Embedding Name
 * Azure OpenAI Endpoint Name
 
-## Set up Azure OpenAI to use your own data
-
-Microsoft's service for using your own data is in preview and has bugs. Nevertheless, the current sample requires it to be there. Follow the steps in [Azure OpenAI on your data (preview)](https://learn.microsoft.com/en-us/azure/ai-services/openai/concepts/use-your-data?tabs=ai-search) to set it up. 
+## Create an Azure AI Search Service
 
 While going through the setup process, get a copy of the following keys/values when they're available:
 
-* Blob connection string
-* Blob container name - create the container if it doesn't exist
-* Admin API key for the Search service
-* Search service endpoint URL
-* Search service indexer name
+* Admin API key for the Search service - found on the Keys tab of the search service page
+* Search service endpoint URL - found on the Overview tab of the search service page
 
 ## Configure the app
 
 The current sample uses the following Environment variables for configuration:
 
-
 | Environment Variable | Value Source |
 |--|--|
-| GenerellemBlobConnectionString | Blob connection string, created during the Set up Azure OpenAI to use your own data process |
-| GenerellemBlobContainer | Blob container name, created during the Set up Azure OpenAI to use your own data process |
 | GenerellemSearchServiceAdminApiKey | Admin API key for the Search service, created during the Set up Azure OpenAI to use your own data process |
 | GenerellemSearchServiceEndpoint | Search service endpoint URL, created during the Set up Azure OpenAI to use your own data process |
-| GenerellemSearchServiceIndexer | Search service indexer name, created during the Set up Azure OpenAI to use your own data process |
+| GenerellemSearchServiceIndexName | Search service index name, you should pick a name you want to use and Generellem will create that index for you, with that name. |
 | OPENAI_API_KEY | Azure OpenAI Key, created during the Azure OpenAI creation process |
 | OPENAI_DEPLOYMENT_NAME | Azure OpenAI Deployment Name, created during the Azure OpenAI creation process when deploying a gpt-35-turbo model |
 | OPENAI_EMBEDDING_NAME | Azure OpenAI Embedding Name, created during the Azure OpenAI creation process when deploying a text-embedding-ada-002 model |
