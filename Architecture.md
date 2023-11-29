@@ -43,10 +43,25 @@ There are many more characteristics that could be addressed. However, many are e
 
 >Note: These things can change in time and we should be open to new ideas.
 
+Now that you have an idea of the system characteristics, let's take an overview of the entire system.
+
 ## Overview
+
+Generellem is a library that you can use in your own applications. It allows you to specify your own documents that serve as source data to an LLM. The following diagram is an overview, from a birds-eye view, on how the major components fit together to make Generellem work:
+
+![Overview](https://github.com/generellem/generellem/assets/6180567/6754e972-0d5b-4f7b-a9c1-9b59d461cb04)
+
+At the bottom of the diagram is your application. It references the Generellem library. For access to local file systems or internal network resources, Generellem will have to run on a server that has access to those files and resources. If the documentation is accessible via the cloud, Generellem can run via a cloud service. 
+
+In the middle is the NuGet package, which you would have a package reference to in your project. Whenever you reference NuGet, it will also pull in a list of dependencies. While we don't intend to have a lot of dependencies, there is a minimal number necessary for demos and basic implementation. The default implementation is based on Azure OpenAI and Azure Search. Generellem is a cross-platform library, allowing it to be used on Linux, MacOS, and Windows.
+
+Generellem makes network calls to external providers, which include search and LLM services. These can be your internal resources, external servers, or cloud services. Generellem has connector interfaces, where anyone can build connectors that work with any external provider.
+
+That was a high-level overview of how the big pieces fit together. Next, we drill down into Generellem itself to examine interfaces and components that make it work.
 
 ## Components
 
 ## Deployment
 
 ## Governance 
+
