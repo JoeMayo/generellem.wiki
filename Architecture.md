@@ -49,17 +49,35 @@ Now that you have an idea of the system characteristics, let's take an overview 
 
 Generellem is a library that you can use in your own applications. It allows you to specify your own documents that serve as source data to an LLM. The following diagram is an overview, from a birds-eye view, on how the major components fit together to make Generellem work:
 
-![Overview](https://github.com/generellem/generellem/assets/6180567/6754e972-0d5b-4f7b-a9c1-9b59d461cb04)
+![Overview](https://github.com/generellem/generellem/assets/6180567/6d9dacf1-2ae6-441f-9d37-04a61b7c41fd)
 
 At the bottom of the diagram is your application. It references the Generellem library. For access to local file systems or internal network resources, Generellem will have to run on a server that has access to those files and resources. If the documentation is accessible via the cloud, Generellem can run via a cloud service. 
 
 In the middle is the NuGet package, which you would have a package reference to in your project. Whenever you reference NuGet, it will also pull in a list of dependencies. While we don't intend to have a lot of dependencies, there is a minimal number necessary for demos and basic implementation. The default implementation is based on Azure OpenAI and Azure Search. Generellem is a cross-platform library, allowing it to be used on Linux, MacOS, and Windows.
 
-Generellem makes network calls to external providers, which include search and LLM services. These can be your internal resources, external servers, or cloud services. Generellem has connector interfaces, where anyone can build connectors that work with any external provider.
+Generellem makes network calls to external providers, which include documents, search, and LLM services. These can be your internal resources, external servers, or cloud services. Generellem has connector interfaces, where anyone can build connectors that work with any external provider.
 
 That was a high-level overview of how the big pieces fit together. Next, we drill down into Generellem itself to examine interfaces and components that make it work.
 
 ## Components
+
+Generellem components are those parts of an application inside of the Generellem library, labeled as NuGet, and the parts that support external services, labeled as providers, shown in the last section's overview. Here, I'll dive into what those components are and explain their interactions.
+
+The first concept from the component view is that there are two separate groups of components: those that process files and those that process user requests. 
+
+### Processing Files
+
+<Work in Progress>
+
+![DocumentComponents](https://github.com/generellem/generellem/assets/6180567/7e439144-df8b-4ada-986f-cb2f8776741d)
+
+<Work in Progress>
+
+### Processing User Requests
+
+<Work in Progress>
+
+## Processes
 
 ## Deployment
 
