@@ -44,13 +44,13 @@ The current sample uses the following Environment variables for configuration:
 
 | Environment Variable | Value Source |
 |--|--|
-| GenerellemSearchServiceAdminApiKey | Admin API key for the Search service, created during the Set up Azure OpenAI to use your own data process |
-| GenerellemSearchServiceEndpoint | Search service endpoint URL, created during the Set up Azure OpenAI to use your own data process |
-| GenerellemSearchServiceIndexName | Search service index name, you should pick a name you want to use and Generellem will create that index for you, with that name. |
-| OPENAI_API_KEY | Azure OpenAI Key, created during the Azure OpenAI creation process |
-| OPENAI_DEPLOYMENT_NAME | Azure OpenAI Deployment Name, created during the Azure OpenAI creation process when deploying a gpt-35-turbo model |
-| OPENAI_EMBEDDING_NAME | Azure OpenAI Embedding Name, created during the Azure OpenAI creation process when deploying a text-embedding-ada-002 model |
-| OPENAI_ENDPOINT_NAME | Azure OpenAI Endpoint URL, created during the Azure OpenAI creation process |
+| GenerellemAzSearchServiceAdminApiKey | Admin API key for the Search service, created during the Set up Azure OpenAI to use your own data process |
+| GenerellemAzSearchServiceEndpoint | Search service endpoint URL, created during the Set up Azure OpenAI to use your own data process |
+| GenerellemAzSearchServiceIndex | Search service index name, you should pick a name you want to use and Generellem will create that index for you, with that name. |
+| GenerellemAzOpenAIApiKey | Azure OpenAI Key, created during the Azure OpenAI creation process |
+| GenerellemAzOpenAIDeploymentName | Azure OpenAI Deployment Name, created during the Azure OpenAI creation process when deploying a gpt-35-turbo model |
+| GenerellemAzOpenAIEmbeddingName | Azure OpenAI Embedding Name, created during the Azure OpenAI creation process when deploying a text-embedding-ada-002 model |
+| GenerellemAzOpenAIEndpointName | Azure OpenAI Endpoint URL, created during the Azure OpenAI creation process |
 
 Also, open `FileSystem.json` in the `GenerellemConsole` project and ensure you have a valid file system path on your computer. 
 
