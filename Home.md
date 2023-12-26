@@ -5,7 +5,7 @@ This is where we'll keep all of the documentation on the page. Here are a few su
 * [Getting Started](https://github.com/generellem/generellem/wiki/Getting-Started)
 * [Architecture](https://github.com/generellem/generellem/wiki/Architecture)
 * [Documentation](https://github.com/generellem/generellem/wiki/Documentation)
-* [Contributing](https://github.com/generellem/generellem/wiki/Contributing)
+* [Contributing](https://github.com/generellem/generellem/blob/main/CONTRIBUTING.md)
 * [FAQ](https://github.com/generellem/generellem/wiki/FAQ)
 * [Code of Conduct](https://github.com/generellem/generellem/blob/main/CODE_OF_CONDUCT.md)
 
