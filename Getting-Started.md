@@ -10,6 +10,7 @@ TLDR;
 * Create an Azure OpenAI account
 * Set up Azure OpenAI to use your own data
 * Configure the app
+* Initialize/Update the DB
 * Run the app
 
 ## Install .NET 8
@@ -58,6 +59,39 @@ Also, open `FileSystem.json` in the `GenerellemConsole` project and ensure you h
 
 You don't need to add files to this path at this time as the demo will work anyway. The eventual plan is that any files in the listed paths are what Azure OpenAI will use to answer your questions. We aren't there yet.
 
+### Initialize/Update the DB
+
+We're using Entity Framework (EF) and Sqlite with documents. This helps optimize performance by not uploading documents that haven't changed. Here's are the initialization (or update) steps:
+
+1. Update the database:
+    - For Visual Studio - Open the Package Manager Console (PMC) and type this:
+
+        `Update-Database`
+
+    - For the dotnet CLI (e.g. if using VS Code), make sure you have EF Tools installed:
+
+        `dotnet tool install --global dotnet-ef`
+
+      and then update the database with the latest migrations:
+
+        `dotnet ef database update`
+
+2. Make sure the DB gets copied to output (where the code runs):
+
+    - For Visual Studio:
+        1) Select `generellem.db` in the `Generellem` project.
+        2) Right-click and select `Properties` (or click _Alt+Enter_)
+        3) Set the `Copy to Output Directory` property to `Copy if newer`.
+
+    - For VS Code, ensure the `Generellem.csproj` file has the following entry:
+```XML
+  <ItemGroup>
+    <None Update="generellem.db">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+ ```
+
 ### Run the app 
 
 If you're using Visual Studio, run the `GenerellemConsole` app.
@@ -75,3 +109,5 @@ If you run into problems with this process, go to [Discussions/Q & A](https://gi
 If you know there's a bug with the process or a better way to explain it, open a new [Issue](https://github.com/generellem/generellem/issues) if an Issue hasn't been opened yet. You're welcome to volunteer to fix the issue too.
 
 As always, feedback is welcome. 😊
+
+Follow [Joe Mayo](https://twitter.com/JoeMayo) on X
