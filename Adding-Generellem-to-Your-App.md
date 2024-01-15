@@ -1,5 +1,3 @@
-# Adding Generellem to Your App
-
 This article focuses on the ConsoleDemo project in the cloneable source code. Specifically, refer to the following files for the full code listings:
 
 [Program.cs](https://github.com/generellem/generellem/blob/main/GenerellemConsole/Program.cs)
@@ -79,8 +77,8 @@ The `InitializeConfiguration` method calls `ConfigureServices(builder.Services)`
 |--|--|
 | GenerellemContext | Entity Framework (EF) DBContext for the SQLite DB. |
 | GenerellemOrchestratorBase | Business logic for managing interactions between Retrieval Augmented Generation (RAG) and Large Language Model (LLM). It also has logic for DocumentSource ingestions (Note: we have a task to refactor this and separate these two concerns. |
-| LlmClientFactory | Interface for creating LLM library instances. There isn't a guarantee that LLM libraries will have their own interfaces or even be testable and his helps abstract that and let use still have the ability to do unit tests. |
-| IAzureSearchService | This is using Azure Cognitive Search as a Vector DB, supporting the RAG process |
+| LlmClientFactory | Interface for creating LLM library instances. There isn't a guarantee that LLM libraries will have their own interfaces or even be testable and his helps abstract that and still have the ability to do unit tests. |
+| IAzureSearchService | This is using Azure Cognitive Search as a Vector DB, supporting the RAG process. |
 | IDocumentHashRepository | We use an object called a `DocumentHash` to determine whether a document has changed since the last time we saw it. This repository is for DB CRUD operations on the _DocumentHash_ table. |
 | IDocumentSourceFactory | Generellem supports any type of `IDocumentSource`, which defines a place where we find documents. Examples are `FileSystem` for Servers and LAN file systems and `Website` for an internal Web application. |
 | IHttpClientFactory | We need to use `HttpClient` for communicating with Web artifacts and this lets us build unit tests without explicit `HttpClient` dependencies. |
@@ -119,4 +117,113 @@ That's how the app starts and the details of _Program.cs_. One of the statements
 
 ## `GenerellemHostedService` is the Driver
 
-Coming soon...
+`GenerellemHostedService` implements `IHostedService`, which specifies `StartAsync` and `StopAsync` methods. Therefore, when the initialization code calls `host.RunAsync`, it calls `StartAsync` on `GenerellemHostedService` which is where we do two things: Ingest documents and let the user interact with the service. Here's the `StartAsync` method with some items removed to simplify this discussion:
+
+```C#
+    public async Task StartAsync(CancellationToken cancelToken)
+    {
+        await orchestrator.ProcessFilesAsync(cancelToken);
+
+        PrintBanner();
+
+        await RunMainLoopAsync(cancelToken);
+    }
+```
+
+As you can see, we process files (the ingestion process), print a banner to the user with an informative message, and then run a loop to interact with the user. Let's discuss document ingestion first.
+
+### Document Ingestion
+
+The first statement inside of `StartAsync` to `ProcessFilesAsync` kicks off the ingestion process. This scans a document source, looking for supported documents to ingest into Generellem. These are the documents that you want Generellem to use in answering questions. You specify which documents in 
+a configuration file for the document source: _FileSystem.json_ for the `FileSystem` document source and _Website.json_ for the `Website` document source. Here are the examples in Generellem:
+
+File System:
+
+```JSON
+[
+  {
+    "path": "..\\..\\..\\.."
+  }
+]
+```
+
+This is a JSON array of objects with `path` properties - one `path` property per object. This particular example assumes that you're running the app from an IDE, like Visual Studio, and you want to scan all of the files in the project. The Generellem project includes a _Documents_ folder with several supported document types. You can add as many path objects as you want to specify which files to ingest. The scan is recursive, so any directories/folders below the path are scanned.
+
+Website:
+
+```JSON
+[
+  {
+    "url": "https://github.com/generellem/generellem/wiki"
+  }
+]
+```
+
+This is a JSON array of objects with `url` properties - one `url` property per object. This example scans the Generellem Wiki on GitHub. You specify the top-level URL and Generellem crawls the site recursively, treating each page as a separate document.
+
+> Note: The current Website Document Source makes the assumption that the Website doesn't require login. We have an [issue](https://github.com/generellem/generellem/issues/114) to design extensibility points to address this. This will require some research and we appreciate feedback on what a good approach would be.
+
+When the app runs, you'll see documents being ingested. You can verify this by visiting the Azure Cognitive Search resource that you configured during the [Getting Started](https://github.com/generellem/generellem/wiki/Getting-Started) process and visiting the index named `generellem-index`. Here's what it might look like for you:
+
+![ConsoleDemoStartup](https://github.com/generellem/generellem/assets/6180567/9296c561-3404-4ac2-b346-a78f1359b3ea)
+
+If we've already ingested a document, we don't ingest it again unless it has changed. That's what the SQLite DB `DocumentHashes` table is for - reducing the extra network overhead to optimize the ingestion process. Another task that `DocumentHashes` helps with is identifying previously ingested documents that have been deleted since the previous ingestion and deleting them from Azure Cognitive Search so that your index doesn't collect stale data.
+
+The `StartAsync` method then calls `PrintBanner`, which you can observe in the image.
+
+Finally, `StartAsync` calls `RunMainLoopAsync`, which we'll discuss next.
+
+### Interacting With The User
+
+As it's named, the `RunMainLoopAsync` method continuously loops, letting users ask a question and get an answer per iteration. Here's the code:
+
+```C#
+    async Task RunMainLoopAsync(CancellationToken cancelToken)
+    {
+        List<string> stopWords = ["abort", "adios", "bye", "chao", "end", "quit", "stop"];
+
+        string? userInput;
+
+        Queue<ChatMessage> chatHistory = new();
+
+        do
+        {
+            Console.Write("generellem>");
+            userInput = Console.ReadLine() ?? string.Empty;
+
+            if (string.IsNullOrWhiteSpace(userInput))
+                continue;
+
+            string response = await orchestrator.AskAsync(userInput, chatHistory, cancelToken);
+
+            Console.WriteLine($"\n{response}\n");
+
+            if (cancelToken.IsCancellationRequested)
+                break;
+
+        } while (!stopWords.Contains(userInput));
+    }
+```
+
+The loop ends when the user enters one of the `stopWords`. 
+
+The `chatHistory` queue is important here because Generellem uses that to create context for the current query. The assumption here is that the LLM will return more accurate results if it has the current history of questioning. It also assumes that history is related to the current question. We don't know that for sure because what if the user bounces around on topics, resulting in answers grounded in old context. To resolve that, you can add your own mechanism to clear history - maybe a "New Topic" button in your UI that clears the Queue, removing old context. There are a couple of categories of tradeoffs here: 
+
+* Less context for potentially lower quality responses vs. more context for higher quality answers.
+* Lower quality for unrelated context vs. high quality for relevant context.
+
+>Note: Generellem currently manages this queue manually, capping it at the 5 most recent queries. We have an [issue](https://github.com/generellem/generellem/issues/70) open to refactor this. We will probably need some type of extensibility point to give you maximum flexibility in how to manage history because the strategy is likely to not be the same for different users. Your thoughts here are welcome.
+
+Finally, we prompt the user, send the request via `AskAsync`, and print the response. Inside of `AskAsync` is where the magic happens. We're using a technique called Retrieval Augmented Generation (RAG). In a nutshell, the RAG process uses the ingested documents, builds a sophisticated prompt with context and documentation, and sends that to the Large Language Model (LLM). Besides history, the mechanics of this is something you don't need to dive into to get started. However, because of extensibility, you could write your own `IRag` plugin to manage the process too. As we go along, we'll add more plugins and continuously tweak the RAG processes to optimize Generellem quality.
+
+That's it, just call `ProcessFilesAsync` to ingest documents and `AskAsync` to get an LLM response.
+
+## Summary
+
+This article explains how to integrate Generellem into your application. Remember to follow the guidance in [Getting Started](https://github.com/generellem/generellem/wiki/Getting-Started) to set up your environment and resources.
+
+The initialization process relies on the .NET `HostApplicationBuilder`, which we used for configuration and IoC. You have the ability to plug-in your own configuration and Generellem uses the `IConfiguration` interface to acces all configuration artifacts. Generellem also uses IoC, rather than direct type instantiation, to work with objects. This gives you the ability to replace components as you like, makes the application more maintainable, and supports the type of unit testing we're doing with mocking libraries.
+
+After initialization, there are two major concepts to working with the library: ingesting documents and processing user input. This was a demo that included the ingestion process for every time the application runs. However, you can separate that into another background process that runs on a timer, separate from your app. All you need to do after that is collect a query from the user, call `AskAsync`, and show the response to the user. You might want to offer some mechanism for managing the history, which is a parameter for `AskAsync`, to clear out the context that Generellem constructs when communicating with the LLM.
+
+On a final note, Generellem is still early. We're getting it out there as soon as possible so we can get feedback from people like you. Commenting on issues, participating in discussions, or just [DMing me on X](https://twitter.com/JoeMayo) is fine. We would love to here how you're using it and what you think. 
