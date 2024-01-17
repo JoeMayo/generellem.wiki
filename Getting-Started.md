@@ -1,5 +1,7 @@
 The current Getting Started example is a console application. Essentially, it sends a request to Azure OpenAI, asking "What is Generative AI?" and prints the response.
 
+If you don't already have access to Azure OpenAI, it may take at least 1 business day to gain access.
+
 > Note: This project is very new - we have a beta release planned soon. This page will evolve over time and is based on what the current available technology is.
 
 ## System Requirements
@@ -7,7 +9,7 @@ The current Getting Started example is a console application. Essentially, it se
 TLDR;
 
 * Install .NET 8
-* Create an Azure OpenAI account
+* Create an Azure account
 * Set up Azure OpenAI to use your own data
 * Configure the app
 * Run the app
@@ -18,25 +20,35 @@ This project is starting off on .NET 8. You can use the Visual Studio Installer 
 
 > The current code runs on Windows 11. It should run on Linux and MacOS, though we haven't tested it there yet.
 
-### Create an Azure OpenAI account
+## Create an Azure Account
 
-You need to request access to [Azure OpenAI](https://azure.microsoft.com/en-us/products/ai-services/openai-service/?ef_id=_k_a4578697e1581def1341e3cc762550a4_k_&OCID=AIDcmm5edswduu_SEM__k_a4578697e1581def1341e3cc762550a4_k_&msclkid=a4578697e1581def1341e3cc762550a4). If you don't have an Azure account, you can request a free trial.
+If you don't have an Azure account, you can create a free account. However, after signing up for Azure, you need to switch your account to at least a Pay-As-You-Go subscription in order to create an Azure OpenAI Service and AI Search Service.
 
-Once you're in, you can use Microsoft's guidance to [Create and deploy an Azure OpenAI Service resource](https://learn.microsoft.com/en-us/azure/ai-services/openai/how-to/create-resource?pivots=web-portal). When deploying a model, select two models to deploy: `gpt-35-turbo` and `text-embedding-ada-002`.
+### Create and deploy an Azure OpenAI Service
 
-While going through the setup process, get a copy of the following keys/values when they're available:
+You need to request access to [Azure OpenAI](https://azure.microsoft.com/en-us/products/ai-services/openai-service/?ef_id=_k_a4578697e1581def1341e3cc762550a4_k_&OCID=AIDcmm5edswduu_SEM__k_a4578697e1581def1341e3cc762550a4_k_&msclkid=a4578697e1581def1341e3cc762550a4).
 
-* Azure OpenAI Key
-* Azure OpenAI Deployment Name
-* Azure OpenAI Embedding Name
-* Azure OpenAI Endpoint Name
+> Currently, you need to use a business email account to request access to Azure OpenAI. It can take up to 1 business day or longer to gain access.
 
-## Create an Azure AI Search Service
+Once you have access, use Microsoft's guidance to [Create and deploy an Azure OpenAI Service resource](https://learn.microsoft.com/en-us/azure/ai-services/openai/how-to/create-resource?pivots=web-portal). In the Azure OpenAI Studio, deploy these two models:
+* `gpt-35-turbo`
+* `text-embedding-ada-002`
 
-While going through the setup process, get a copy of the following keys/values when they're available:
+Gather the following keys/values during this step:
 
-* Admin API key for the Search service - found on the Keys tab of the search service page
-* Search service endpoint URL - found on the Overview tab of the search service page
+* Azure OpenAI Key: Find this in the Azure Portal, on your Azure OpenAI Service resource's **Keys and Endpoints** page.
+* Azure OpenAI Endpoint Name: Find this in the Azure Portal, on your Azure OpenAI Service resource's **Keys and Endpoints** page.
+* Azure OpenAI Deployment Name: Find this in the Azure OpenAI Studio. It's what you entered in as the Deployment Name for your `gpt-35-turbo` model.
+* Azure OpenAI Embedding Name: Find this in the Azure OpenAI Studio. It's what you entered in as the Deployment Name for your `text-embedding-ada-002` model.
+
+### Create an Azure AI Search Service
+
+In your Azure Portal, create an AI Search Service resource. You can use the Free pricing tier.
+
+Gather the following keys/values:
+
+* Admin API key for the Search service: Find this on the **Keys** page of the AI Search Service.
+* Search service endpoint URL: Find this in the **Url** field on the  **Overview** page AI Search Service. 
 
 ## Configure the app
 
@@ -52,11 +64,11 @@ The current sample uses the following Environment variables for configuration:
 | GenerellemAzOpenAIEmbeddingName | Azure OpenAI Embedding Name, created during the Azure OpenAI creation process when deploying a text-embedding-ada-002 model |
 | GenerellemAzOpenAIEndpointName | Azure OpenAI Endpoint URL, created during the Azure OpenAI creation process |
 
-Also, open `FileSystem.json` in the `GenerellemConsole` project and ensure you have a valid file system path on your computer. 
+> You can use the Control Panel in Windows to add these Environment variables.
+
+In the `GenerellemConsole` project, open `FileSystem.json` and add a valid file system path on your computer. You don't need to add files to the path at this time as the demo will work anyway. The eventual plan is that any files in the listed paths are what Azure OpenAI will use to answer your questions. We aren't there yet.
 
 > You'll receive an exception if the path in `FileSystem.json` doesn't exist.
-
-You don't need to add files to this path at this time as the demo will work anyway. The eventual plan is that any files in the listed paths are what Azure OpenAI will use to answer your questions. We aren't there yet.
 
 ### Run the app 
 
