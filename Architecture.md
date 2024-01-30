@@ -75,17 +75,52 @@ In the diagram, `IDocumentSource` represents anything that is a Document Source.
 
 Next, notice the aggregation of Document Types, represented by the `IDocumentType`. As you can see, I listed just a few of the many document types that are possible. The `GetTextAsync` method allows each `IDocumentType` implementation to read the `DocumentInfo` `Stream` and translate the contents to text. `CanProcess` is a flag that lets me put in placeholder that isn't fully supported yet and might be removed in the future (maybe feature flags?). `SupportedExtensions` indicates which file extensions we're able to process at this time. e.g. *.doc and *.docx represent different versions and formats for MS Word documents and since we have a cross-platform requirement we can't use Windows-specific libraries to process *.doc files. This can change in the future and we can update `SupportedExtensions` so if it eventually supports *.doc files. The point is that Generelem scans a Document Source and only processes the type of files and extensions that it's able to, ignoring everything else until supported.
 
+In addition to documents, Generellem has components that help work with user questions, which we discuss next.
+
 ### Processing User Questions
 
 At the core of handling user questions is a request and a response, respectively sending and receiving text data. Because we have a requirement to support multiple LLMs, we need to abstract the handling of the request and response, which differs between LLMs. The following figure shows how we do it:
 
 ![UserRequestResponse](https://github.com/generellem/generellem/assets/6180567/66fb289a-acbc-4e4e-b17c-a4161e7c2850)
 
-The `IChatRequest` and `IChatResponse` represent the request and response in the simplest way possible. They just have a `Text` property of type `string`. As of this writing, Generellem supports Azure Open AI, as you can see via the `AzureOpenAIChatRequest`, implementing `IChatRequest`, and `AzureOpenAIChatResponse`, implenting `IChatResponse`. In addition to implementing the required `Text` property, these classes have implementation specific to Azure Open AI: `AzureOpenAIChatRequst` has a `ChatCompletionsOptions` property for special configuration options that Azure Open AI needs and `AzureOpenAIResponse` has a `ChatCompletionsResponse` for the response options from Azure Open AI.
+The `IChatRequest` and `IChatResponse` represent the request and response in the simplest way possible. They just have a `Text` property of type `string`. As of this writing, Generellem supports Azure Open AI, as you can see via the `AzureOpenAIChatRequest`, implementing `IChatRequest`, and `AzureOpenAIChatResponse`, implenting `IChatResponse`. In addition to the required `Text` property, these classes have members specific to Azure Open AI: `AzureOpenAIChatRequst` has a `ChatCompletionsOptions` property for special configuration options that Azure Open AI needs and `AzureOpenAIResponse` has a `ChatCompletionsResponse` for the response options from Azure Open AI.
+
+Now that you've seen the major components in Generellem, let's discuss their interactions and important processes.
 
 ## Processes
 
-...Work in Progress
+There are two main processes for Generellem: ingestion and querying. Ingestion is the process of scanning for documents and saving them in a format to query later. Querying is the process that searches for saved documents and builds a custom prompt for an LLM. We'll discuss these in the next two sections.
+
+### Ingestion
+
+Earlier, you learned about Document Sources and Documents. To support the ability to use AI with your own documents, we need to ingest the documents. This ingestion process transforms the document and saves it in a vector DB. It's part of Retrieval Augmented Generation (RAG). Here's a quick overview of the main steps of the process:
+
+1. Search each Document Source.
+2. In each Document Source, search for Documents that we're able to process.
+3. Prepare each Document for storage in the vector DB.
+4. Save the Document in the vector DB
+
+The following diagram shows how Generellem does this:
+
+![IngestionProcess](https://github.com/generellem/generellem/assets/6180567/63465687-25c8-495b-91b0-6d714f3a8c99)
+
+Ideally, the `DocumentProcessor` runs in its own background process on a timer. That way, it can wake up periodically to see if there are any new, modified, or deleted documents to handle. For simplicity, this diagram doesn't show the loops on the Document Source and Documents. It also only shows the new document process, though Generellem does handle modified and deleted documents.
+
+The first step is getting all of the supported Document Sources, which is the job of the `DocumentSourceFactory`. So far, we have support for `FileSystem` and `WebSite` and will be adding more. This returns all of the Document Sources, which we'll iterate through.
+
+>Note: Behind the scenes, Generellem populates a SQLite DB with document metadata to help keep track of what documents are new, modified, or deleted. One aspect of this is that you'll want to ensure you have enough file space if you have a lot of documents. The size of each file is defined by a `DocumentHash` model that has an `int`, `string` with file hash, and another `string` with a unique identifier for the file called a `DocumentReference`.
+
+Next, we get all of the supported documents, each represented by a `DocumentInfo` with all of the things we need to process that document. One of those things is an `IDocumentType` that's specific to each document. Here, you can see how this design creates an abstract representation of Document Sources and Document Types, allowing a single algorithm to operate on all of them the same way. The specifics are isolated to the instances of Document Source or Document Type.
+
+So far, we're assuming that everything we're working with is text. Although that could change in the future, the current approach leaves that as a refactoring to do when and if that happens. There will certainly be fun and interesting discussions. So, the next step is to call `GetTextAsync` on the `IDocumentType`, whose specific implementation knows what type of document it's working with and can extract plain text.
+
+Once we have the text, we'll need to transform it once again in order to save it in a vector DB. As the DB type name suggests, we need to translate the text into a vector of numbers. So, we call the `EmbedAsync` method on `RAG`, which is a property holding an `IRag` implementation that knows how to work with the mechanics of the RAG process. Another term for translating text into vectors is _embedding_, which is where the _Embed_ in `EmbedAsync` comes from. Before embedding any string, `EmbedAsync` breaks the text up into smaller pieces as part of a `TextChunk` that contains the vector representation of a piece of text. This is part of the RAG process that manages the size of documents and improves results of user queries.
+
+Finally, we need to store the document (transformed to `TextChunk`) in the vector DB. We currently support Azure Cognitive Search nd have plans to support many more vector DBs. So, we call `IndexAsync` to save the chunked document.
+
+### Querying
+
+
 
 ## Deployment
 
