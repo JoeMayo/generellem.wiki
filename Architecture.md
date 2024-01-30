@@ -65,21 +65,28 @@ Generellem components are those parts of an application inside of the Generellem
 
 The first concept from the component view is that there are two separate groups of components: those that process files and those that process user requests. 
 
-### Processing Files
+### Processing Documents
 
-<Work in Progress>
+There are two primary types of components for working with documents: Document Sources and Document Types. A Document Source is a place where the document comes from, such as a file system or web site. Document Types are documents that have a specific format or purpose, such as an Excel spreadsheet or a PDF file. The image below shows how components for Document Sources and Document Types are modeled in Generellem.
 
-![DocumentComponents](https://github.com/generellem/generellem/assets/6180567/7e439144-df8b-4ada-986f-cb2f8776741d)
+![DocumentComponents](https://github.com/generellem/generellem/assets/6180567/d34722e0-890e-4f68-9cdb-ca598ab59e1a)
 
-<Work in Progress>
+In the diagram, `IDocumentSource` represents anything that is a Document Source. It's `GetDocumentsAsync` method returns a collection of `DocumentInfo` that has metadata and a `Stream` for reading the document. While the initial implementation of a document is assumed to have a textual representation, we want to leave open the possibility of other document types in the future, like audio, video, or any other binary representation of information.
+
+Next, notice the aggregation of Document Types, represented by the `IDocumentType`. As you can see, I listed just a few of the many document types that are possible. The `GetTextAsync` method allows each `IDocumentType` implementation to read the `DocumentInfo` `Stream` and translate the contents to text. `CanProcess` is a flag that lets me put in placeholder that isn't fully supported yet and might be removed in the future (maybe feature flags?). `SupportedExtensions` indicates which file extensions we're able to process at this time. e.g. *.doc and *.docx represent different versions and formats for MS Word documents and since we have a cross-platform requirement we can't use Windows-specific libraries to process *.doc files. This can change in the future and we can update `SupportedExtensions` so if it eventually supports *.doc files. The point is that Generelem scans a Document Source and only processes the type of files and extensions that it's able to, ignoring everything else until supported.
 
 ### Processing User Requests
 
-<Work in Progress>
+...Work in Progress
 
 ## Processes
 
+...Work in Progress
+
 ## Deployment
+
+...Work in Progress
 
 ## Governance 
 
+...Work in Progress
