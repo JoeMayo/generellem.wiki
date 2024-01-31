@@ -146,8 +146,8 @@ The last thing to do is to take the new response and update `chatHistory`, setti
 
 ## Deployment
 
-...Work in Progress
+Generellem will be a .NET 8 DLL and you'll be able to get it via NuGet, GitHub release page, or source code. Right now, it's only available as source code, which will change after a few more preparatory steps. Follow the guidance in [Adding Generellem to Your App](https://github.com/generellem/generellem/wiki/Adding-Generellem-to-Your-App) for ideas on how to incorporate it into your app.
 
 ## Governance 
 
-...Work in Progress
+I haven't decided what will go in this section exactly. I'm thinking along the lines of change notes for things that change the architecture significantly. Also, we'll need to specify why we did things certain ways so we can go back and understand what the evolution of the project is. For day-to-day operations, we have a [Generellem Project](https://github.com/users/generellem/projects/2) to track tasks.
