@@ -118,9 +118,31 @@ Once we have the text, we'll need to transform it once again in order to save it
 
 Finally, we need to store the document (transformed to `TextChunk`) in the vector DB. We currently support Azure Cognitive Search nd have plans to support many more vector DBs. So, we call `IndexAsync` to save the chunked document.
 
+Once we have documents ingested, we can start querying.
+
 ### Querying
 
+So far, we've defined components and described the ingestion process, where documents are processed and saved into a vector DB. Everything is now in place to start querying. Rather than just send the user's query to the LLM, we're going to process it and match it with documents first to establish context. Here are the steps:
 
+1. Clarify the user's query in the context of recent queries.
+2. Search for relevant documents.
+3. Query the LLM with the documents as context.
+
+The following diagram shows how this process works:
+
+![QueryProcess](https://github.com/generellem/generellem/assets/6180567/b2ea7646-dff0-486b-99f7-76265789d7e8)
+
+The `AzureOpenAIOrchestrator` manages the RAG process that deals with querying the LLM. It has a `chatHistory`, which is a list of previous queries and their answers.
+
+When the user sends their query, `AzureOpenAIOrchestrator` takes that query along with `chatHistory`, to establish context, and instructions to the LLM to clarify the user's true intent, based on the context. This results in a new query that should better represent the user's intent.
+
+Based on the new user intent, we call `SearchAsync` on the `RAG` instance. This searches the vector DB, where ingestion stored documents, for documents matching the user intent query. This returns a list of documents that match the query.
+
+>Note: If you recall from the ingestion process, all documents are chunked. Therefore, what we really get back are chunks of documents that match user intent.
+
+We now have enough information to query the LLM. The documents (text chunks) set context and we call `AskAsync` on the `LLM`, using those documents to answer the question. The result is that the answer is based on your data and not some unrelated hallucination from whatever the LLM was trained on.
+
+The last thing to do is to take the new response and update `chatHistory`, setting context for the next query.
 
 ## Deployment
 
