@@ -56,25 +56,29 @@ The current sample uses the following Environment variables for configuration:
 
 | Environment Variable | Value Source |
 |--|--|
-| GenerellemAzSearchServiceAdminApiKey | Admin API key for the Search service, created during the Set up Azure OpenAI to use your own data process |
-| GenerellemAzSearchServiceEndpoint | Search service endpoint URL, created during the Set up Azure OpenAI to use your own data process |
+| GenerellemAzSearchServiceAdminApiKey | Admin API key for the Search service, created during the Set up Azure OpenAI to use your own data process. |
+| GenerellemAzSearchServiceEndpoint | Search service endpoint URL, created during the Set up Azure OpenAI to use your own data process. |
 | GenerellemAzSearchServiceIndex | Search service index name, you should pick a name you want to use and Generellem will create that index for you, with that name. |
-| GenerellemAzOpenAIApiKey | Azure OpenAI Key, created during the Azure OpenAI creation process |
-| GenerellemAzOpenAIDeploymentName | Azure OpenAI Deployment Name, created during the Azure OpenAI creation process when deploying a gpt-35-turbo model |
-| GenerellemAzOpenAIEmbeddingName | Azure OpenAI Embedding Name, created during the Azure OpenAI creation process when deploying a text-embedding-ada-002 model |
-| GenerellemAzOpenAIEndpointName | Azure OpenAI Endpoint URL, created during the Azure OpenAI creation process |
+| GenerellemAzOpenAIApiKey | Azure OpenAI Key, created during the Azure OpenAI creation process. |
+| GenerellemAzOpenAIDeploymentName | Azure OpenAI Deployment Name, created during the Azure OpenAI creation process when deploying a `gpt-35-turbo` model. |
+| GenerellemAzOpenAIEmbeddingName | Azure OpenAI Embedding Name, created during the Azure OpenAI creation process when deploying a text-embedding-ada-002 model. |
+| GenerellemAzOpenAIEndpointName | Azure OpenAI Endpoint URL, created during the Azure OpenAI creation process. |
 
 > You can use the Control Panel in Windows to add these Environment variables.
 
-In the `GenerellemConsole` project, open `FileSystem.json` and add a valid file system path on your computer. You don't need to add files to the path at this time as the demo will work anyway. The eventual plan is that any files in the listed paths are what Azure OpenAI will use to answer your questions. We aren't there yet.
+In the `GenerellemConsole` project, open `FileSystem.json` and add a valid file system path on your computer. You don't need to add files to the path at this time as the demo will work anyway.
 
-> You'll receive an exception if the path in `FileSystem.json` doesn't exist.
+Similarly, open `Website.json` and add a valid URL for a website that you would like to ingest. For this demo, you don't need to add anything as it will scan the Generellem Wiki by default.
+
+> You'll receive an exception if the paths in `FileSystem.json` or `Website.json` don't exist.
+
+Generellem will ingest these folders/websites and you'll be able to query any of their content.
 
 ### Run the app 
 
 If you're using Visual Studio, run the `GenerellemConsole` app.
 
-If you're using VS code, open a command-line, navigate to the `GenerellemConsole` folder, and type this:
+If you're using VS code, open a command line, navigate to the `GenerellemConsole` folder, and type this:
 
 ```
 $ dotnet run
@@ -85,7 +89,5 @@ $ dotnet run
 If you run into problems with this process, go to [Discussions/Q & A](https://github.com/generellem/generellem/discussions/categories/q-a) to see if someone else has had the problem too. If not, please ask the question as others can benefit too.
 
 If you know there's a bug with the process or a better way to explain it, open a new [Issue](https://github.com/generellem/generellem/issues) if an Issue hasn't been opened yet. You're welcome to volunteer to fix the issue too.
-
-As always, feedback is welcome. 😊
 
 Follow [Joe Mayo](https://twitter.com/JoeMayo) on X
