@@ -68,6 +68,8 @@ The current sample uses the following Environment variables for configuration:
 
 In the `GenerellemConsole` project, open `FileSystem.json` and add a valid file system path on your computer. You don't need to add files to the path at this time as the demo will work anyway.
 
+>The FileSystem.json that comes with the repository works fine if you're using Visual Studio because the current working directory is the build output folder under `/bin`. However, if you're using the dotnet cli (e.g. with another editor), your current working directory is the folder where you run the dotnet cli, which is usually the same place as the `*.csproj`. In that case, you would set the FileSystem.json path to "..". That takes you up one folder so that Generellem can find the `Documents` folder where sample documentation is located.
+
 Similarly, open `Website.json` and add a valid URL for a website that you would like to ingest. For this demo, you don't need to add anything as it will scan the Generellem Wiki by default.
 
 > You'll receive an exception if the paths in `FileSystem.json` or `Website.json` don't exist.
