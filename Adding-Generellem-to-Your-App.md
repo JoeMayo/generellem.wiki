@@ -8,7 +8,7 @@ and
 
 ## Program.cs is `Main`
 
-The applications starts in _Program.cs_. Here are the primary tasks we'll cover:
+The application starts in _Program.cs_. Here are the primary tasks we'll cover:
 
 * Initializing the configuration
 * Setting up the Inversion of Control (IoC) container
@@ -59,12 +59,13 @@ void ConfigureServices(IServiceCollection services)
     services.AddHostedService<GenerellemHostedService>();
 
     services.AddTransient<GenerellemContext>();
-    services.AddTransient<GenerellemOrchestratorBase, AzureOpenAIOrchestrator>();
     services.AddTransient<LlmClientFactory, LlmClientFactory>();
 
     services.AddTransient<IAzureSearchService, AzureSearchService>();
     services.AddTransient<IDocumentHashRepository, DocumentHashRepository>();
     services.AddTransient<IDocumentSourceFactory, DemoDocumentSourceFactory>();
+    services.AddTransient<IGenerellemIngestion, Ingestion>();
+    services.AddTransient<IGenerellemQuery, AzureOpenAIQuery>();
     services.AddTransient<IHttpClientFactory, HttpClientFactory>();
     services.AddTransient<ILlm, AzureOpenAILlm>();
     services.AddTransient<IRag, AzureOpenAIRag>();
@@ -76,11 +77,12 @@ The `InitializeConfiguration` method calls `ConfigureServices(builder.Services)`
 | Type | Purpose |
 |--|--|
 | GenerellemContext | Entity Framework (EF) DBContext for the SQLite DB. |
-| GenerellemOrchestratorBase | Business logic for managing interactions between Retrieval Augmented Generation (RAG) and Large Language Model (LLM). It also has logic for DocumentSource ingestions (Note: we have a task to refactor this and separate these two concerns. |
 | LlmClientFactory | Interface for creating LLM library instances. There isn't a guarantee that LLM libraries will have their own interfaces or even be testable and his helps abstract that and still have the ability to do unit tests. |
 | IAzureSearchService | This is using Azure Cognitive Search as a Vector DB, supporting the RAG process. |
 | IDocumentHashRepository | We use an object called a `DocumentHash` to determine whether a document has changed since the last time we saw it. This repository is for DB CRUD operations on the _DocumentHash_ table. |
 | IDocumentSourceFactory | Generellem supports any type of `IDocumentSource`, which defines a place where we find documents. Examples are `FileSystem` for Servers and LAN file systems and `Website` for an internal Web application. |
+| IGenerellemIngestion | Works with a configured set of document sources (places to get documents) and document types (e.g. Excel, PDF, Word) to pull content into the system (ingestion). |
+| IGenerellemQuery | Handles getting a response back when the user asks a question (query). |
 | IHttpClientFactory | We need to use `HttpClient` for communicating with Web artifacts and this lets us build unit tests without explicit `HttpClient` dependencies. |
 | ILlm | This is the Large Language Model (LLM), such as Azure OpenAI. It provides the AI we use to respond to the user. |
 | IRag | The Retrieval Augmented Generation (RAG) process is instrumental in getting an LLM to understand your documentation. |
@@ -89,7 +91,7 @@ You can use this code as-is and get value out of it right away. However, what th
 
 * Instead of using SQLite, you can use your own DB
 * Instead of Cognitive Search, you can switch to another Vector DB
-* Instead of Azure OpenAI, you can use Google Bart or Meta Llama
+* Instead of Azure OpenAI, you can use Google Gemini or Meta Llama
 
 In fact, one of the goals of Generellem is to be a place to expand on all of these choices. We'll be adding more plug-ins in the future and welcome contributions from you. See the [Contributing](https://github.com/generellem/generellem/blob/main/CONTRIBUTING.md) docs for more information.
 
@@ -104,14 +106,21 @@ void ConfigureDB()
 {
     using GenerellemContext ctx = new();
 
-    ctx.Database.OpenConnection();
-    ctx.Database.Migrate();
+    try
+    {
+        ctx.Database.OpenConnection();
+        ctx.Database.Migrate();
+    }
+    catch (Exception)
+    {
+        Console.WriteLine("Migration is up-to-date.");
+    }
 }
 ```
 
 When instantiating `GenerellemContext` we want to dispose, with the `using` statement, the instance so we don't unnecessarily hold onto a DB connection. As you might guess, the `Database` property gives you the ability to manipulate the DB. `OpenConnection` is a little bit subtle because it also creates the DB if it doesn't already exist. This happens because the default connection string `Mode` parameter is `ReadWriteCreate`. You can verify this by peeking at the code in [`GenerellemContext`](https://github.com/generellem/generellem/blob/main/Generellem/Repository/GenerellemContext.cs).
 
-Looking at the _Generellem_ project code, you'll also see an EF Core _Migrations_ folder. The call to `Migrate` uses the code in that folder.
+Looking at the _Generellem_ project code, you'll also see an EF Core _Migrations_ folder. The call to `Migrate` uses the code in that folder. The EF provider for SQLite throws if we call `Migrate` when the migration has already occurred, which is why we catch the exception.
 
 That's how the app starts and the details of _Program.cs_. One of the statements you'll see at the top of _Program.cs_ is `await host.RunAsync(tokenSource.Token)`. You might wonder, "What is it running?". You might also wonder why we didn't list `GenerellemHostedService` in the table for services added in `ConfigureServices`. It's because there's a lot of interesting code in there that you'll need to know about and I dedicated an entire section to it, which you'll learn about next.
 
@@ -122,7 +131,7 @@ That's how the app starts and the details of _Program.cs_. One of the statements
 ```C#
     public async Task StartAsync(CancellationToken cancelToken)
     {
-        await orchestrator.ProcessFilesAsync(cancelToken);
+        await generellemIngestion.IngestDocumentsAsync(cancelToken);
 
         PrintBanner();
 
@@ -130,12 +139,13 @@ That's how the app starts and the details of _Program.cs_. One of the statements
     }
 ```
 
-As you can see, we process files (the ingestion process), print a banner to the user with an informative message, and then run a loop to interact with the user. Let's discuss document ingestion first.
+As you can see, we ingest documents, print a banner to the user with an informative message, and then run a loop to interact with the user. Let's discuss document ingestion first.
 
 ### Document Ingestion
 
-The first statement inside of `StartAsync` to `ProcessFilesAsync` kicks off the ingestion process. This scans a document source, looking for supported documents to ingest into Generellem. These are the documents that you want Generellem to use in answering questions. You specify which documents in 
-a configuration file for the document source: _FileSystem.json_ for the `FileSystem` document source and _Website.json_ for the `Website` document source. Here are the examples in Generellem:
+The first statement inside of `StartAsync` to `IngestDocumentsAsync` kicks off the ingestion process. This scans a document source, looking for supported documents to ingest into Generellem. These are the documents that you want Generellem to use in answering questions. Generally, you would want to perform this ingestion in a scheduled task that wakes up periodically to find new documents.
+
+You specify which documents in a configuration file for the document source: _FileSystem.json_ for the `FileSystem` document source and _Website.json_ for the `Website` document source. Here are the examples in Generellem:
 
 File System:
 
@@ -191,10 +201,10 @@ As it's named, the `RunMainLoopAsync` method continuously loops, letting users a
             Console.Write("generellem>");
             userInput = Console.ReadLine() ?? string.Empty;
 
-            if (string.IsNullOrWhiteSpace(userInput))
+            if (string.IsNullOrWhiteSpace(userInput) || stopWords.Contains(userInput))
                 continue;
 
-            string response = await orchestrator.AskAsync(userInput, chatHistory, cancelToken);
+            string response = await generellemQuery.AskAsync(userInput, chatHistory, cancelToken);
 
             Console.WriteLine($"\n{response}\n");
 
@@ -216,7 +226,7 @@ The `chatHistory` queue is important here because Generellem uses that to create
 
 Finally, we prompt the user, send the request via `AskAsync`, and print the response. Inside of `AskAsync` is where the magic happens. We're using a technique called Retrieval Augmented Generation (RAG). In a nutshell, the RAG process uses the ingested documents, builds a sophisticated prompt with context and documentation, and sends that to the Large Language Model (LLM). Besides history, the mechanics of this is something you don't need to dive into to get started. However, because of extensibility, you could write your own `IRag` plugin to manage the process too. As we go along, we'll add more plugins and continuously tweak the RAG processes to optimize Generellem quality.
 
-That's it, just call `ProcessFilesAsync` to ingest documents and `AskAsync` to get an LLM response.
+That's it, just call `IngestDocumentsAsync` to ingest documents and `AskAsync` to get an LLM response.
 
 ## Summary
 
@@ -226,4 +236,4 @@ The initialization process relies on the .NET `HostApplicationBuilder`, which we
 
 After initialization, there are two major concepts to working with the library: ingesting documents and processing user input. This was a demo that included the ingestion process for every time the application runs. However, you can separate that into another background process that runs on a timer, separate from your app. All you need to do after that is collect a query from the user, call `AskAsync`, and show the response to the user. You might want to offer some mechanism for managing the history, which is a parameter for `AskAsync`, to clear out the context that Generellem constructs when communicating with the LLM.
 
-On a final note, Generellem is still early. We're getting it out there as soon as possible so we can get feedback from people like you. Commenting on issues, participating in discussions, or just [DMing me on X](https://twitter.com/JoeMayo) is fine. We would love to here how you're using it and what you think. 
+On a final note, Generellem is still early. We're getting it out there as soon as possible so we can get feedback from people like you. Commenting on issues, participating in discussions, or just [DMing me on X](https://twitter.com/JoeMayo) is fine. We would love to hear how you use it and what you think. 
