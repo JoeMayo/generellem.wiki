@@ -1,8 +1,4 @@
-The current Getting Started example is a console application. Essentially, it sends a request to Azure OpenAI, asking "What is Generative AI?" and prints the response.
-
-If you don't already have access to Azure OpenAI, it may take at least 1 business day to gain access.
-
-> Note: This project is very new - we have a beta release planned soon. This page will evolve over time and is based on what the current available technology is.
+This document explains the fastest way to try out Generellem. It's a Console application that automatically ingests sample documents and then lets you ask questions about those documents. You can visit the [Documentation](https://github.com/JoeAtGenerellem/generellem/tree/main/Documentation) folder to see what Generellem knows about and ask questions based on the contents of those documents.
 
 ## System Requirements
 
@@ -18,11 +14,13 @@ TLDR;
 
 This project is starting off on .NET 8. You can use the Visual Studio Installer if you're on VS 2022 17.9 or later. Otherwise, you can download from the [.NET SDK downloads site](https://dotnet.microsoft.com/en-us/download/visual-studio-sdks).
 
-> The current code runs on Windows 11. It should run on Linux and MacOS, though we haven't tested it there yet.
+> The current code runs on Windows 11, MacOS, and Linux.
 
 ## Create an Azure Account
 
 If you don't have an Azure account, you can create a free account. However, after signing up for Azure, you need to switch your account to at least a Pay-As-You-Go subscription in order to create an Azure OpenAI Service and AI Search Service.
+
+> Note: We have plans to build plug-ins to local resources so that Azure will be optional in the future.
 
 ### Create and deploy an Azure OpenAI Service
 
@@ -68,9 +66,7 @@ The current sample uses the following Environment variables for configuration:
 
 In the `GenerellemConsole` project, open `FileSystem.json` and add a valid file system path on your computer. You don't need to add files to the path at this time as the demo will work anyway.
 
->The FileSystem.json that comes with the repository works fine if you're using Visual Studio because the current working directory is the build output folder under `/bin`. However, if you're using the dotnet cli (e.g. with another editor), your current working directory is the folder where you run the dotnet cli, which is usually the same place as the `*.csproj`. In that case, you would set the FileSystem.json path to "..". That takes you up one folder so that Generellem can find the `Documents` folder where sample documentation is located.
-
-Similarly, open `Website.json` and add a valid URL for a website that you would like to ingest. For this demo, you don't need to add anything as it will scan the Generellem Wiki by default.
+Similarly, open `Website.json` and add a valid URL for a website page that you would like to ingest. For this demo, you don't need to add anything as it will scan the Generellem Wiki main page by default.
 
 > You'll receive an exception if the paths in `FileSystem.json` or `Website.json` don't exist.
 
