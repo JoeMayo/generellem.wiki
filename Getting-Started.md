@@ -54,13 +54,13 @@ The current sample uses the following Environment variables for configuration:
 
 | Environment Variable | Value Source |
 |--|--|
-| GenerellemAzSearchServiceAdminApiKey | Admin API key for the Search service, created during the Set up Azure OpenAI to use your own data process. |
-| GenerellemAzSearchServiceEndpoint | Search service endpoint URL, created during the Set up Azure OpenAI to use your own data process. |
-| GenerellemAzSearchServiceIndex | Search service index name, you should pick a name you want to use and Generellem will create that index for you, with that name. |
 | GenerellemAzOpenAIApiKey | Azure OpenAI Key, created during the Azure OpenAI creation process. |
 | GenerellemAzOpenAIDeploymentName | Azure OpenAI Deployment Name, created during the Azure OpenAI creation process when deploying a `gpt-35-turbo` model. |
 | GenerellemAzOpenAIEmbeddingName | Azure OpenAI Embedding Name, created during the Azure OpenAI creation process when deploying a text-embedding-ada-002 model. |
 | GenerellemAzOpenAIEndpointName | Azure OpenAI Endpoint URL, created during the Azure OpenAI creation process. |
+| GenerellemAzSearchServiceAdminApiKey | Admin API key for the Search service, located under the resource page as `settings -> keys`. |
+| GenerellemAzSearchServiceEndpoint | Search service endpoint URL, located on the resource page as `url`. |
+| GenerellemAzSearchServiceIndex | Search service index name, you should pick a name you want to use and Generellem will create that index for you, with that name. |
 
 > You can use the Control Panel in Windows to add these Environment variables.
 
