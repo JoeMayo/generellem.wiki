@@ -36,12 +36,12 @@ dotnet user-secrets set GenerellemAzOpenAIApiKey "<key>"
 dotnet user-secrets set GenerellemAzOpenAIEndpointName "<endpoint>"
 dotnet user-secrets set GenerellemAzOpenAIDeploymentName "<chat-deployment>"
 dotnet user-secrets set GenerellemAzOpenAIEmbeddingName "<embedding-deployment>"
-dotnet user-secrets set GenerellemQdrantEndpoint "http://localhost:6334"
+dotnet user-secrets set GenerellemQdrantEndpoint "<endpoint>"
 dotnet user-secrets set GenerellemQdrantApiKey "<key>"
 dotnet user-secrets set GenerellemQdrantCollection "<collection>"
 ```
 
-Deployment names are yours. Set `EmbeddingDimensions` to match the embedding model (1536 for `text-embedding-ada-002`). Set `Generellem:UseAzureSearch` to `true` and provide `GenerellemAzSearchServiceEndpoint`, `GenerellemAzSearchServiceAdminApiKey`, and `GenerellemAzSearchServiceIndex` when you want Azure AI Search instead of Qdrant.
+Deployment names are yours. Set `EmbeddingDimensions` to match the embedding model (1536 for `text-embedding-ada-002`). For the Qdrant service in `docker-compose.yml`, the endpoint is `http://localhost:6334`. Set `Generellem:UseAzureSearch` to `true` and provide `GenerellemAzSearchServiceEndpoint`, `GenerellemAzSearchServiceAdminApiKey`, and `GenerellemAzSearchServiceIndex` when you want Azure AI Search instead of Qdrant.
 
 ```bash
 dotnet run -- --profile Azure
