@@ -1,12 +1,11 @@
-What is Generellem?
+Generellem is a .NET RAG framework. You can ask questions over your own documents.
 
-Generellem is a service that lets you use your own AI with your own data - your AI, your data.
+Start here: [Try it](https://github.com/JoeMayo/generellem/blob/main/README.md#try-it). The default console profile needs no Azure account and no API keys.
 
-* [Getting Started](https://github.com/generellem/generellem/wiki/Getting-Started)
-* [Architecture](https://github.com/generellem/generellem/wiki/Architecture)
-* [Documentation](https://github.com/generellem/generellem/wiki/Documentation)
-* [Contributing](https://github.com/generellem/generellem/blob/main/CONTRIBUTING.md)
-* [FAQ](https://github.com/generellem/generellem/wiki/FAQ)
-* [Code of Conduct](https://github.com/generellem/generellem/blob/main/CODE_OF_CONDUCT.md)
+* [Getting Started](https://github.com/JoeMayo/generellem/wiki/Getting-Started)
+* [README](https://github.com/JoeMayo/generellem/blob/main/README.md)
+* [Contributing](https://github.com/JoeMayo/generellem/blob/main/CONTRIBUTING.md)
+* [Issues](https://github.com/JoeMayo/generellem/issues)
+* [Code of Conduct](https://github.com/JoeMayo/generellem/blob/main/CODE_OF_CONDUCT.md)
 
-[Joe Mayo](https://twitter.com/JoeMayo)
+[Joe Mayo](https://x.com/JoeMayo)

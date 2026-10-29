@@ -1,3 +1,6 @@
-This documentation outlines a set of articles for software development with Generellem.
+Developer documentation lives in the repository:
 
-[Adding Generellem to your App](https://github.com/generellem/generellem/wiki/Adding-Generellem-to-Your-App)
+* [README](https://github.com/JoeMayo/generellem/blob/main/README.md) — try the console, pick a profile, configure options
+* [CONTRIBUTING.md](https://github.com/JoeMayo/generellem/blob/main/CONTRIBUTING.md)
+
+The [Documentation](https://github.com/JoeMayo/generellem/tree/main/Documentation) folder is sample content the demo ingests. It is not the getting-started guide.
